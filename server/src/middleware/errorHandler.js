@@ -1,5 +1,4 @@
 import { ZodError } from "zod";
-import { env } from "../config/env.js";
 
 export function notFoundHandler(_req, _res, next) {
   const error = new Error("Route not found");
@@ -7,15 +6,26 @@ export function notFoundHandler(_req, _res, next) {
   next(error);
 }
 
-export function errorHandler(error, _req, res, _next) {
+export function errorHandler(error, req, res, _next) {
   const statusCode = error instanceof ZodError ? 400 : error.statusCode || 500;
-  const message =
-    statusCode >= 500 && !error.isOperational
-      ? "An unexpected server error occurred"
-      : error.message;
-  if (env.NODE_ENV !== "production" && statusCode >= 500 && !error.isOperational) {
-    res.status(statusCode).json({ error: message });
-    return;
+  const unexpected = statusCode >= 500 && !error.isOperational;
+  const message = unexpected ? "An unexpected server error occurred" : error.message;
+  const requestId = typeof error.requestId === "string" ? error.requestId : undefined;
+
+  if (statusCode >= 500) {
+    // Never log req.body, the query string or headers: they carry prompt text and API keys.
+    console.error("[promptgate] request failed", {
+      requestId,
+      method: req.method,
+      path: req.path,
+      statusCode,
+      name: error.name,
+      code: error.code,
+      message: error.message,
+      cause: error.cause ? { name: error.cause.name, code: error.cause.code ?? error.cause.cause?.code } : undefined,
+      stack: unexpected ? error.stack : undefined
+    });
   }
-  res.status(statusCode).json({ error: message });
+
+  res.status(statusCode).json(requestId ? { error: message, requestId } : { error: message });
 }
