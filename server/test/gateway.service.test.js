@@ -1,4 +1,4 @@
-import test, { afterEach, mock } from "node:test";
+import test, { afterEach, beforeEach, mock } from "node:test";
 import assert from "node:assert/strict";
 
 Object.assign(process.env, {
@@ -13,6 +13,7 @@ Object.assign(process.env, {
 const { processPrompt } = await import("../src/services/gateway.service.js");
 const { RequestLog } = await import("../src/models/RequestLog.js");
 const { errorHandler } = await import("../src/middleware/errorHandler.js");
+const { Policy } = await import("../src/models/Policy.js");
 
 const PROMPT = "secret prompt text for alex@example.com";
 const ids = { userId: "64b000000000000000000001", apiKeyId: "64b000000000000000000002" };
@@ -21,6 +22,19 @@ function captureConsoleError() {
   const errorMock = mock.method(console, "error", () => {});
   return () => JSON.stringify(errorMock.mock.calls.map((call) => call.arguments));
 }
+
+// Stored rules for the caller; null means the user never saved a policy (defaults apply).
+let storedRules = null;
+function usePolicy(rules) {
+  storedRules = rules;
+}
+
+beforeEach(() => {
+  storedRules = null;
+  mock.method(Policy, "findOne", () => ({
+    lean: async () => (storedRules ? { rules: storedRules } : null)
+  }));
+});
 
 afterEach(() => mock.restoreAll());
 

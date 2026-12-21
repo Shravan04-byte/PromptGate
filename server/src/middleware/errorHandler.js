@@ -27,5 +27,10 @@ export function errorHandler(error, req, res, _next) {
     });
   }
 
-  res.status(statusCode).json(requestId ? { error: message, requestId } : { error: message });
+  const details = !unexpected && error.isOperational && error.details ? error.details : {};
+  const body = { ...details, error: message };
+  if (requestId) {
+    body.requestId = requestId;
+  }
+  res.status(statusCode).json(body);
 }

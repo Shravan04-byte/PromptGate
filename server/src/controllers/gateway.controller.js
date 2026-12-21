@@ -4,6 +4,7 @@ export async function promptController(req, res) {
   res.json(await processPrompt({
     prompt: req.body.prompt,
     userId: req.auth.userId,
-    apiKeyId: req.auth.apiKeyId
+    apiKeyId: req.auth.apiKeyId,
+    includeMaskedPrompt: req.body.includeMaskedPrompt === true
   }));
 }
