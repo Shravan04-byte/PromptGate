@@ -22,16 +22,31 @@ export async function processPrompt({ prompt, userId, apiKeyId }) {
     outputLength = restoredText.length;
     status = "success";
     return { requestId, response: restoredText, provider };
+  } catch (error) {
+    if (error && typeof error === "object" && !error.requestId) {
+      error.requestId = requestId;
+    }
+    throw error;
   } finally {
-    await recordRequest({
-      requestId,
-      userId,
-      apiKeyId,
-      provider,
-      inputLength: prompt.length,
-      outputLength,
-      status,
-      durationMs: Date.now() - startedAt
-    });
+    // A failed log write must never replace the request's real result or error.
+    try {
+      await recordRequest({
+        requestId,
+        userId,
+        apiKeyId,
+        provider,
+        inputLength: prompt.length,
+        outputLength,
+        status,
+        durationMs: Date.now() - startedAt
+      });
+    } catch (logError) {
+      console.error("[promptgate] request log write failed", {
+        requestId,
+        name: logError?.name,
+        code: logError?.code,
+        message: logError?.message
+      });
+    }
   }
 }
