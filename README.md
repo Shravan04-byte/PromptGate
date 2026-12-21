@@ -23,7 +23,7 @@ The default `LLM_MODE=mock` works without an LLM credential. Set `LLM_MODE=opena
 ## Privacy and implementation notes
 
 - API-key secrets are shown once and only their peppered SHA-256 hashes are persisted.
-- The gateway order is authenticate → detect → apply policy → mask → call LLM → restore → log. The detector and policy service are explicit stubs.
+- The gateway order is authenticate → detect → apply policy → mask → call LLM → restore → log. The detector covers Aadhaar, PAN, UPI, IFSC, Indian mobile numbers and email; the policy service is a stub.
 - Masking replacements exist only in process memory. Request logs contain IDs, provider, lengths, status, and duration; they never contain prompt, detection, or response text. The application does not log request bodies.
 - Detection findings should use non-overlapping UTF-16 offsets and a `type` string. Implementers should keep finding values out of logs and databases.
 - The client keeps its JWT in `sessionStorage` and the playground API key only in component memory. For production, also configure HTTPS, appropriate secrets, database access controls, and a production-grade browser token strategy.
