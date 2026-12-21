@@ -175,6 +175,19 @@ test("block: any blocked type blocks the prompt even when other types are masked
   assert.equal(llm.calls(), 0);
 });
 
+test("block: an Aadhaar number directly followed by another number is still blocked", async () => {
+  const llm = mockLlm();
+  mockLog();
+
+  const error = await processPrompt({ prompt: `Aadhaar ${AADHAAR} 9876543210`, ...ids }).catch((caught) => caught);
+  assert.equal(error.statusCode, 403);
+  assert.deepEqual(error.details.detections, [
+    { type: "aadhaar", count: 1, action: "block" },
+    { type: "mobile", count: 1, action: "mask" }
+  ]);
+  assert.equal(llm.calls(), 0);
+});
+
 test("mask: the LLM receives a placeholder, the reply is restored, maskedPrompt only on request", async () => {
   const llm = mockLlm();
   mockLog();

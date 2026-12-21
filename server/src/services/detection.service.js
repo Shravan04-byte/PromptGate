@@ -38,7 +38,9 @@ export function isValidVerhoeff(digits) {
 }
 
 // Every pattern must sit on an alphanumeric boundary. Number patterns also refuse a neighbouring
-// digit group joined by one space or hyphen, so nothing is cut out of a longer number.
+// digit group, joined by one space or hyphen, that would extend the same format (another 4-digit
+// group for Aadhaar, a 1-3 digit code for mobile), so nothing is cut out of a longer number while
+// two separate numbers side by side are both still found.
 const DETECTORS = [
   {
     type: "email",
@@ -52,7 +54,7 @@ const DETECTORS = [
   {
     // 4-4-4 digits with one consistent separator (space, hyphen or none); must pass Verhoeff.
     type: "aadhaar",
-    pattern: /(?<![A-Za-z0-9]|\d[ -])[2-9]\d{3}([ -]?)\d{4}\1\d{4}(?![A-Za-z0-9]|[ -]\d)/g,
+    pattern: /(?<![A-Za-z0-9]|(?<!\d)\d{4}[ -])[2-9]\d{3}([ -]?)\d{4}\1\d{4}(?![A-Za-z0-9]|[ -]\d{4}(?!\d))/g,
     accept: (value) => isValidVerhoeff(value.replace(/[ -]/g, ""))
   },
   {
@@ -67,7 +69,7 @@ const DETECTORS = [
   {
     // Optional +91 or 0 prefix; 10 digits starting 6-9, optionally split 5+5.
     type: "mobile",
-    pattern: /(?<![A-Za-z0-9+]|\d[ -])(?:(?:\+91|0)[ -]?)?[6-9]\d{4}[ -]?\d{5}(?![A-Za-z0-9]|[ -]\d)/g
+    pattern: /(?<![A-Za-z0-9+]|(?<!\d)\d{1,3}[ -])(?:(?:\+91|0)[ -]?)?[6-9]\d{4}[ -]?\d{5}(?![A-Za-z0-9]|[ -]\d{1,3}(?!\d))/g
   }
 ];
 

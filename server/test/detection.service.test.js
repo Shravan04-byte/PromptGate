@@ -55,6 +55,23 @@ test("Aadhaar: mixed separators and longer digit strings are not detected", asyn
   await assertNothing("ref 7788 2341 2341 2346");
 });
 
+test("separate numbers next to each other are all detected", async () => {
+  assert.deepEqual(await found("Aadhaar 2341 2341 2346 9876543210"), [
+    { type: "aadhaar", value: "2341 2341 2346" },
+    { type: "mobile", value: "9876543210" }
+  ]);
+  assert.deepEqual(await found("9876543210 9123456780"), [
+    { type: "mobile", value: "9876543210" },
+    { type: "mobile", value: "9123456780" }
+  ]);
+  assert.deepEqual(await found("9876543210-9876543211"), [
+    { type: "mobile", value: "9876543210" },
+    { type: "mobile", value: "9876543211" }
+  ]);
+  await assertFinds("DOB 1990 9876543210", "mobile", "9876543210");
+  await assertFinds("2341 2341 2346 98765", "aadhaar", "2341 2341 2346");
+});
+
 test("mobile: +91 and 0 prefixes are optional and included in the span", async () => {
   await assertFinds("call +91 98765 43210 now", "mobile", "+91 98765 43210");
   await assertFinds("call +91-9876543210", "mobile", "+91-9876543210");
