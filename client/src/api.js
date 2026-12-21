@@ -45,6 +45,7 @@ export async function apiRequest(path, { token, ...options } = {}) {
     const error = new Error(requestId ? `${message} (request ID: ${requestId})` : message);
     error.status = response.status;
     error.requestId = requestId;
+    error.payload = payload;
     throw error;
   }
   if (payload === null) {
