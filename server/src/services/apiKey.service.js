@@ -29,7 +29,7 @@ export async function revokeApiKey(userId, keyId) {
   const key = await ApiKey.findOneAndUpdate(
     { _id: keyId, userId, revokedAt: null },
     { revokedAt: new Date() },
-    { new: true }
+    { returnDocument: "after" }
   );
   if (!key) {
     throw new AppError(404, "API key not found");
