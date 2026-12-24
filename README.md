@@ -163,6 +163,23 @@ npm --prefix client run build
 # client build check
 ```
 
+## Running with Docker
+
+Docker Compose runs MongoDB, the API and the UI. The UI is built and served by nginx, which also forwards `/api` to the server. You only need Docker installed.
+
+Create `.env` as described in [Setup](#setup). `docker-compose.yml` sets `MONGODB_URI`, `PORT`, `CLIENT_ORIGIN` and `TRUST_PROXY` itself, so their values in `.env` don't matter here.
+
+```bash
+docker compose up -d --build
+
+docker compose exec server npm run seed:admin
+# create the admin account (first run only)
+```
+
+Open http://localhost:8080. To use another port, set `APP_PORT`, for example `APP_PORT=3000 docker compose up -d`.
+
+MongoDB data is kept in the `mongo-data` volume. `docker compose down` stops the app and keeps the data; `docker compose down -v` also deletes it. To use MongoDB Atlas instead of the bundled database, change `MONGODB_URI` in `docker-compose.yml`, then remove the `mongo` service and the server's `depends_on` entry for it.
+
 ## Try these prompts (made-up data)
 
 | Prompt | Default result |

@@ -1,0 +1,40 @@
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  server:
+    build: ./server
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      # Uses the mongo container. To use Atlas instead, set MONGODB_URI here
+      # (or remove this line so the value from .env is used) and drop the mongo service.
+      MONGODB_URI: mongodb://mongo:27017/promptgate
+      CLIENT_ORIGIN: http://localhost:${APP_PORT:-8080}
+      # nginx in the client container is one proxy hop in front of the API.
+      TRUST_PROXY: 1
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  client:
+    build: ./client
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8080}:80"
+    depends_on:
+      server:
+        condition: service_healthy
+
+volumes:
+  mongo-data:
