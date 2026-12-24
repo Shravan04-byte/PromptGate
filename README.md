@@ -1,5 +1,3 @@
-
-
 # PromptGate
 
 **A privacy gateway for LLM apps that detects and masks Indian personal data before a prompt reaches the model.**
@@ -57,6 +55,7 @@ PromptGate sits between the app and the LLM and enforces a per-user policy on th
 | Validation | Zod |
 | Security | JWT, bcryptjs, helmet, CORS, express-rate-limit |
 | Testing | Node's built-in test runner (`node:test`) |
+| Deployment | Docker, Docker Compose, nginx |
 | LLM | Any OpenAI-compatible API, or the built-in mock |
 | AI tooling | Code0 (CodeZero) VS Code extension, running Claude as its provider |
 
@@ -120,12 +119,14 @@ Then fill in `.env`:
 |---|---|
 | `MONGODB_URI` | Your MongoDB connection string, with `/promptgate` as the database name |
 | `JWT_SECRET` | A long random string |
+| `JWT_EXPIRES_IN` | How long a login lasts (optional, default `1d`) |
 | `API_KEY_PEPPER` | A different long random string |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | The first login account (use a long password) |
 | `LLM_MODE` | `mock` to run without an API key, or `openai` for a real provider |
 | `LLM_API_KEY`, `LLM_MODEL`, `LLM_BASE_URL` | Only needed when `LLM_MODE=openai` |
 | `PORT` | `4000` (the client expects this by default) |
 | `CLIENT_ORIGIN` | `http://localhost:5173` |
+| `TRUST_PROXY` | Number of reverse proxies in front of the API: `0` when running directly (default); Docker Compose sets `1` |
 
 Generate a random secret with:
 
