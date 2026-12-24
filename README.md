@@ -154,6 +154,8 @@ npm --prefix client run dev
 
 Open http://localhost:5173, sign in with the admin account, create an API key, and try the Playground.
 
+To stop, press **Ctrl+C** in each terminal.
+
 Run the tests:
 
 ```bash
@@ -170,16 +172,38 @@ Docker Compose runs MongoDB, the API and the UI. The UI is built and served by n
 
 Create `.env` as described in [Setup](#setup). `docker-compose.yml` sets `MONGODB_URI`, `PORT`, `CLIENT_ORIGIN` and `TRUST_PROXY` itself, so their values in `.env` don't matter here.
 
+Run these commands from the project folder, with Docker running.
+
+**First run** (builds the images and creates the admin account):
+
 ```bash
 docker compose up -d --build
 
 docker compose exec server npm run seed:admin
-# create the admin account (first run only)
+```
+
+**Start:**
+
+```bash
+docker compose up -d
 ```
 
 Open http://localhost:8080. To use another port, set `APP_PORT`, for example `APP_PORT=3000 docker compose up -d`.
 
-MongoDB data is kept in the `mongo-data` volume. `docker compose down` stops the app and keeps the data; `docker compose down -v` also deletes it. To use MongoDB Atlas instead of the bundled database, change `MONGODB_URI` in `docker-compose.yml`, then remove the `mongo` service and the server's `depends_on` entry for it.
+**Stop:**
+
+```bash
+docker compose down
+```
+
+| To | Run |
+|---|---|
+| Start after changing code (rebuilds the images) | `docker compose up -d --build` |
+| See what's running | `docker compose ps` |
+| Follow the server logs (Ctrl+C to leave) | `docker compose logs -f server` |
+| Stop and delete all data (users, API keys, policies) | `docker compose down -v` |
+
+MongoDB data is kept in the `mongo-data` volume, so `docker compose down` keeps it. After `docker compose down -v`, run the admin command again. This database is separate from the one in `.env`, so accounts and API keys created in Docker don't exist when you run the app without Docker, and the reverse. To use MongoDB Atlas instead of the bundled database, change `MONGODB_URI` in `docker-compose.yml`, then remove the `mongo` service and the server's `depends_on` entry for it.
 
 ## Try these prompts (made-up data)
 
